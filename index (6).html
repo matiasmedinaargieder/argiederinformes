@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argieder · Informes de ahorro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fondo: #ffffff;
+    --texto: #000000;
+    --boton: #F5A623;
+    --boton-hover: #E8940C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  main {
+    width: 100%;
+    max-width: 520px;
+    text-align: center;
+  }
+  .logo {
+    display: block;
+    max-width: 220px;
+    max-height: 90px;
+    margin: 0 auto 36px;
+    object-fit: contain;
+  }
+  h1 {
+    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 32px;
+  }
+  .botones {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .boton {
+    display: block;
+    background: var(--boton);
+    color: var(--texto);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.05rem;
+    padding: 18px 24px;
+    border-radius: 12px;
+    transition: background-color .15s ease, transform .15s ease;
+  }
+  .boton:hover { background: var(--boton-hover); transform: translateY(-1px); }
+  .boton:focus-visible { outline: 3px solid var(--texto); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    .boton { transition: none; }
+    .boton:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="logoargieder.png" alt="Argieder" onerror="this.style.display='none'">
+    <h1>Selecciona la herramienta que quieras usar</h1>
+    <div class="botones">
+      <a class="boton" href="resumido/index.html">Informe resumido de ahorro</a>
+      <a class="boton" href="varios/index.html">Varios suministros</a>
+    </div>
+  </main>
+</body>
+</html>
