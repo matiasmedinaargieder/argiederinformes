@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Informe de renovación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="css/styles.css?v=1">
+<link rel="icon" type="image/png" href="../logoargieder.png">
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <!-- Botón de volver al inicio -->
+  <a href="https://matiasmedinaargieder.github.io/argiederinformes/" class="btn-volver">← Volver al inicio</a>
+  <img src="../resumido/img/logo.png" alt="Argieder">
+  <h1>Informe de renovación</h1>
+  <p>Sube el Excel de renovaciones: la columna D es la oferta actual y de la columna E hacia la derecha, las ofertas con las que se compara. Descarga un único PDF para el cliente.</p>
+</header>
+  <section class="card">
+    <div id="drop" tabindex="0" role="button" aria-label="Elegir archivo Excel de renovaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      <b>Arrastra aquí tu Excel de renovaciones</b>
+      <span>o haz clic para elegirlo (.xls / .xlsx)</span>
+      <input id="file" type="file" accept=".xlsx,.xlsm,.xls" hidden>
+    </div>
+    <div id="fileInfo" hidden><span class="nm" id="fnm"></span><span class="sz" id="fsz"></span><button id="rm" title="Quitar archivo" aria-label="Quitar archivo">×</button></div>
+    <p class="hint">En este Excel la <b>columna D</b> es la situación actual y todo lo que hay <b>desde la columna E hacia la derecha</b> son las ofertas comparadas. La columna C no se usa y las columnas ocultas se ignoran.</p>
+    <div id="picker" hidden><p id="pickMsg"></p><div class="chips" id="chips"></div></div>
+    <div class="row">
+      <button class="btn" id="go" disabled>Continuar</button>
+      <div id="status" aria-live="polite"></div>
+    </div>
+    <details id="adv" hidden>
+      <summary>Ajustes opcionales del informe</summary>
+      <div class="grid2">
+        <label class="f">Nombre del cliente<input type="text" id="oClient" placeholder="Nombre que aparece en el informe"></label>
+        <label class="f">Periodo de la factura<input type="text" id="oPeriod" placeholder="Ej.: Febrero 2026"></label>
+      </div>
+      <div class="grid2" id="pickRow" hidden>
+        <label class="f">Oferta que se destaca en el resumen<select class="sel" id="oPick"></select></label>
+      </div>
+      <label class="sw" id="namesRow" hidden><input type="checkbox" id="oNames" checked> Mostrar el nombre de cada comercializadora (si lo desmarcas, saldrá Oferta 1, Oferta 2…)</label>
+      <table class="types" id="typesTbl"></table>
+    </details>
+    <div class="row" id="dlRow" hidden><button class="btn" id="regen">Descargar PDF</button></div>
+  </section>
+
+  <section id="previewWrap" hidden>
+    <div class="prevHead"><h2>Vista previa del informe</h2><button class="btn" id="dl">Descargar PDF</button></div>
+    <div class="prevScroll"><div id="report" class="rpt"></div></div>
+  </section>
+</div>
+
+<script defer src="js/logo.js?v=1"></script>
+<script defer src="js/core.js?v=1"></script>
+<script defer src="js/app.js?v=1"></script>
+</body>
+</html>
