@@ -1,7 +1,3 @@
-/* ===== Renovaciones · interfaz e informe =====
-   Un único Excel (formato de Verónica). La columna D es la oferta actual y de la E en adelante, las ofertas comparadas. */
-
-/* ===== Formato ===== */
 const nf = (v, d) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtP = v => nf(Math.abs(v) * 100, 1);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -14,7 +10,6 @@ const fmtSize = b => (b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : 
 
 const S = { file: null, sheets: [], sel: null, opts: { client: '', period: '', showNames: true, types: {}, pick: '' } };
 
-/* ===== Piezas del informe ===== */
 function squares(m, best, period, annualTxt, gas) {
   const sv = best.saving, good = sv > EPS, bad = sv < -EPS;
   const brand = S.opts.showNames ? m.actual.brand : '';
@@ -67,7 +62,6 @@ function compParts() {
   return { top, saving: sv, annual, gas, tariff: sh.tariff, cups: sh.cups, today: m.actual.total, after: best.total, label: best.label };
 }
 
-/* ===== ¿De dónde sale el ahorro? — gráfico ===== */
 function chipSav(today, after) {
   const sav = today - after, pct = today ? Math.abs(sav) / today : 0;
   if (sav > EPS) return `<div class="chip2 pos">Ahorras <b>${E(sav)}</b><small>${fmtP(pct)}% menos que tu oferta actual</small></div>`;
@@ -94,7 +88,6 @@ function chartsBlock(c) {
     <div class="charts n1">${barsChart(`Precio ${c.gas ? 'gas' : 'luz'}`, c.today, c.after, 'Con ' + esc(c.label))}</div></div></div>`;
 }
 
-/* ===== Informe (una hoja) ===== */
 function renderReport() {
   if (!S.sel) return;
   const c = compParts();
@@ -115,7 +108,6 @@ function renderReport() {
   $('previewWrap').hidden = false;
 }
 
-/* ===== Paginación A4: los cortes de página solo se hacen entre bloques ===== */
 function pageRanges(rep, maxPx) {
   const base = rep.getBoundingClientRect().top;
   const units = [];
@@ -154,7 +146,6 @@ function pageRanges(rep, maxPx) {
   return pages;
 }
 
-/* ===== PDF (hoja A4) ===== */
 async function makePdf() {
   if (!window.html2canvas || !window.jspdf) throw new Error('lib');
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -200,7 +191,6 @@ function pdfError(e) {
   return ['No he podido generar el PDF. Inténtalo de nuevo.', 'err'];
 }
 
-/* ===== Interfaz ===== */
 function status(msg, cls) { const s = $('status'); s.textContent = msg || ''; s.className = cls || ''; }
 
 function refreshState() {
