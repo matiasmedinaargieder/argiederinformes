@@ -1,4 +1,3 @@
-/* ===== Formato ===== */
 const nf = (v, d) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtP = v => nf(Math.abs(v) * 100, 1);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -12,8 +11,7 @@ const S = { file: null, sheets: [], sel: null, pfile: null, psheets: [], psel: n
             vfile: null, vsheets: [], vsel: null, vadv: [], vopts: { showNames: true, types: {}, adv: '' } };
 const $ = id => document.getElementById(id);
 
-/* ===== Piezas del informe ===== */
-// Diferencia "antes − ahora": positiva = el cliente paga menos
+
 const delta = v => v > EPS ? { cls: 'pos', txt: '+' + E(v) } : v < -EPS ? { cls: 'neg', txt: '−' + E(-v) } : { cls: 'muted', txt: 'Sin cambios' };
 
 function tile(name, color, before, after, d, subTxt) {
@@ -33,7 +31,7 @@ function squares(todayLabel, todaySub, newLabel, newSub, newVal, todayVal, sav, 
   </div>`;
 }
 
-/* ===== Parte: comparativa de comercializadoras ===== */
+
 function compModel() {
   const m = buildModel(S.sel, { types: S.opts.types });
   if (!S.opts.showNames) m.offers.forEach(o => { o.label = 'Oferta ' + o.rank; });
@@ -63,7 +61,7 @@ function compParts() {
     ${alts ? `<div class="pills">${alts}</div>` : ''}
   </div></div>`;
 
-  // ---- ¿De dónde sale?
+
   const CON = gas
     ? [['pot', 'Término fijo', '#2563eb'], ['ene', 'Consumo de gas', '#f59e0b'], ['ie', 'Imp. hidrocarburos', '#8b5cf6'], ['iva', 'IVA', '#94a3b8'], ['otros', 'Otros', '#d4d8df']]
     : [['pot', 'Potencia', '#2563eb'], ['ene', 'Energía', '#f59e0b'], ['serv', 'Servicios de ajuste', '#14b8a6'], ['ie', 'Imp. eléctrico', '#8b5cf6'], ['iva', 'IVA', '#94a3b8'], ['otros', 'Otros', '#d4d8df']];
@@ -75,7 +73,7 @@ function compParts() {
   return { top, origin, saving: sv, annual, gas, tariff: sh.tariff, today: m.actual.total, after: best.total, label: best.label };
 }
 
-/* ===== Parte: comparativa V2 (Excel de Verónica) ===== */
+
 function advisorV2() {
   const i = S.vopts.adv;
   if (i !== '' && S.vadv[+i]) return S.vadv[+i];
@@ -116,7 +114,7 @@ function compPartsV2() {
     ${conds ? `<div class="pills">${conds}</div>` : ''}
   </div></div>`;
 
-  // ---- ¿De dónde sale?
+
   const hasDto = m.actual.dtoAmt > EPS || best.dtoAmt > EPS;
   const CON = gas
     ? [['pot', 'Término fijo', '#2563eb'], ['ene', hasDto ? 'Consumo de gas (con dto.)' : 'Consumo de gas', '#f59e0b'], ['serv', 'Servigas', '#14b8a6'], ['ie', 'Imp. hidrocarburos', '#8b5cf6'],
@@ -132,7 +130,7 @@ function compPartsV2() {
   return { top, origin, saving: sv, annual, gas, tariff: sh.tariff, cups: sh.cups, ssNote: /^(CCAA|SSAA)$/i.test(best.ss || ''), today: m.actual.total, after: best.total, label: best.label };
 }
 
-/* ===== Parte: ajuste de potencia ===== */
+
 function powerParts() {
   const p = S.psel;
   const days = p.days ? nf(p.days, Number.isInteger(p.days) ? 0 : 2) : '';
@@ -164,7 +162,7 @@ function powerParts() {
   return { top, origin, saving: p.savMIva, annual: p.savAIva, tariff: p.tariff, p, today: p.totalOldIva, after: p.totalNewIva };
 }
 
-/* ===== ¿De dónde sale el ahorro? — gráficos ===== */
+
 function chipSav(today, after) {
   const sav = today - after, pct = today ? Math.abs(sav) / today : 0;
   if (sav > EPS) return `<div class="chip2 pos">Ahorras <b>${E(sav)}</b><small>${fmtP(pct)}% menos que hoy</small></div>`;
@@ -172,7 +170,7 @@ function chipSav(today, after) {
   return `<div class="chip2">Sin ahorro<small>El importe no cambia</small></div>`;
 }
 
-// Dos barras: lo que pagas hoy vs. lo que pagarías
+
 function barsChart(title, today, after, afterLabel) {
   const max = Math.max(today, after, 0.01), H = 118;
   const h = v => Math.max(4, Math.round(Math.max(v, 0) / max * H));
@@ -186,7 +184,7 @@ function barsChart(title, today, after, afterLabel) {
     ${chipSav(today, after)}</div>`;
 }
 
-// Círculo: total que pagas hoy frente a lo que pagarías con todos los ahorros
+
 function donutChart(today, after) {
   const sav = today - after, max = Math.max(today, after, 0.01);
   const R = 50, C = 2 * Math.PI * R;
@@ -214,7 +212,7 @@ function chartsBlock(c, w) {
     <div class="charts n${items.length}">${items.join('')}</div></div></div>`;
 }
 
-/* ===== Informe completo (una hoja) ===== */
+
 function renderReport() {
   const c = S.vsel ? compPartsV2() : S.sel ? compParts() : null;
   const w = S.psel ? powerParts() : null;
@@ -226,7 +224,7 @@ function renderReport() {
   const tariffs = [...new Set([c && 'Tarifa ' + c.tariff, w && 'Tarifa ' + w.tariff].filter(Boolean))];
   const sub = [(S.opts.client || '').trim(), c && c.cups ? 'CUPS ' + c.cups : (!c && w && w.p.cups ? 'CUPS ' + w.p.cups : ''), ...tariffs, period].filter(Boolean).join(' · ');
 
-  // Bloque superior: título + ahorro total (todo junto)
+  
   const sv = c && w ? c.saving + w.saving : (c ? c.saving : w.saving);
   const yrRaw = c && w ? (c.annual > EPS && w.annual > EPS ? c.annual + w.annual : null) : (c ? c.annual : (w.annual > EPS ? w.annual : null));
   const bad = sv < -EPS;
@@ -249,8 +247,7 @@ function renderReport() {
   $('previewWrap').hidden = false;
 }
 
-/* ===== Paginación A4: los cortes de página solo se hacen entre bloques ===== */
-// Devuelve los tramos [top, bottom] (en px del informe) que van en cada página.
+
 function pageRanges(rep, maxPx) {
   const base = rep.getBoundingClientRect().top;
   const units = [];
@@ -265,7 +262,7 @@ function pageRanges(rep, maxPx) {
     });
   };
   [...rep.children].forEach(collect);
-  // Agrupar: título + contenido, y nota final + bloque anterior (si caben juntos)
+
   const groups = [];
   let carry = null;
   for (const u of units) {
@@ -279,7 +276,7 @@ function pageRanges(rep, maxPx) {
     groups.push(g);
   }
   if (carry) groups.push(carry);
-  // Rellenar hojas: cada hoja termina siempre entre dos bloques
+
   const pages = [];
   let cur = null;
   for (const g of groups) {
@@ -291,7 +288,7 @@ function pageRanges(rep, maxPx) {
   return pages;
 }
 
-/* ===== PDF (hojas A4, cortes limpios entre bloques) ===== */
+
 async function makePdf() {
   if (!window.html2canvas || !window.jspdf) throw new Error('lib');
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -305,7 +302,7 @@ async function makePdf() {
     const rr = rep.getBoundingClientRect();
     const mmPerPx = contentW / rr.width, ratio = cv.height / rr.height;
     let ranges = pageRanges(rep, maxH / mmPerPx);
-    // Si solo se pasa un poco de una hoja, se ajusta a una única hoja (reducción máx. ~10 %)
+
     if (ranges.length > 1 && rr.height * mmPerPx <= maxH * 1.1) ranges = [{ top: 0, bottom: rr.height }];
     for (const r of ranges) {
       const sy = Math.max(0, Math.round(r.top * ratio));
@@ -339,7 +336,7 @@ function pdfError(e) {
   return ['No he podido generar el PDF. Inténtalo de nuevo.', 'err'];
 }
 
-/* ===== Interfaz ===== */
+
 function status(msg, cls) { const s = $('status'); s.textContent = msg || ''; s.className = cls || ''; }
 const fmtSize = b => (b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB');
 
@@ -367,7 +364,7 @@ function resetV() {
 async function loadV2(f) {
   if (!f) return;
   if (!/\.(xlsx|xlsm|xls)$/i.test(f.name)) { status('Ese archivo no es un Excel (.xlsx). Prueba con otro.', 'err'); return; }
-  const swapped = S.sheets.length > 0; if (swapped) resetComp();   // el resumen usa una sola comparativa (V1 o V2)
+  const swapped = S.sheets.length > 0; if (swapped) resetComp();   
   resetV(); S.vfile = f; S.opts.pick = '';
   $('fnmV').textContent = f.name; $('fszV').textContent = fmtSize(f.size); $('fileInfoV').hidden = false;
   if (!window.XLSX) { status('No se ha podido cargar el lector de Excel. Revisa la conexión y recarga la página.', 'err'); return; }
@@ -473,7 +470,7 @@ function prepareOptions() {
       `<tr><td>${esc(o.label)}${o.brand ? ` <span class="tag">(${esc(o.brand)})</span>` : ''}</td><td>${o.letter}${o.typeText ? ` <span class="tag">· ${esc(o.typeText)}</span>` : ''}</td>
        <td><select data-col="${o.letter}"><option value="fix"${o.type === 'fix' ? ' selected' : ''}>Precio fijo</option><option value="idx"${o.type === 'idx' ? ' selected' : ''}>Indexado</option></select></td></tr>`).join('') + '</tbody>';
   }
-  // comparativa V2
+ 
   if (!vs) { $('namesRowV').hidden = true; $('typesTblV').innerHTML = ''; $('advRow').hidden = true; }
   else {
     $('namesRowV').hidden = !vs.hasBrands; $('oNamesV').checked = S.vopts.showNames;
@@ -488,7 +485,7 @@ function prepareOptions() {
       $('oAdv').value = S.vopts.adv;
     }
   }
-  // oferta que se destaca
+  
   const mm = vs ? compModelV2() : sh ? compModel() : null;
   if (!mm) $('pickRow').hidden = true;
   else {
@@ -528,8 +525,8 @@ async function convert() {
     if (S.psheets.length > 1 && S.psel) showPickerP('Hoja de potencia elegida (puedes cambiarla):');
     status('Generando la vista previa…');
     prepareOptions(); renderReport();
-    $('adv').open = true;                                    // se despliegan los ajustes para poder revisarlos
-    // No se descarga nada aquí: primero se elige la simulación y los ajustes, y luego se pulsa «Descargar PDF»
+    $('adv').open = true;                                    
+              
     status('Revisa la simulación y los ajustes del informe. Cuando esté todo, pulsa «Descargar PDF».', 'ok');
   } catch (e) { const [m, c] = pdfError(e); status(m, c); }
   btn.disabled = false;
@@ -566,7 +563,6 @@ async function downloadNow() { status('Generando el PDF…'); try { await makePd
 $('regen').addEventListener('click', () => { renderReport(); downloadNow(); });
 $('dl').addEventListener('click', downloadNow);
 
-/* ===== Cuadro del Excel de ajuste de potencia ===== */
 const dropP = $('dropP'), finP = $('fileP');
 dropP.addEventListener('click', () => finP.click());
 dropP.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finP.click(); } });
@@ -576,7 +572,7 @@ dropP.addEventListener('drop', e => loadPower(e.dataTransfer.files[0]));
 finP.addEventListener('change', () => loadPower(finP.files[0]));
 $('rmP').addEventListener('click', resetPow);
 
-/* ===== Cuadro de la comparativa V2 (Excel de Verónica) ===== */
+
 const dropV = $('dropV'), finV = $('fileV');
 dropV.addEventListener('click', () => finV.click());
 dropV.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finV.click(); } });
