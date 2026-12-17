@@ -1,7 +1,3 @@
-/* ===== Renovaciones · lectura del Excel =====
-   Diferencia con el resto de herramientas: aquí la situación ACTUAL es la columna D
-   y las ofertas con las que se compara son las columnas E, F, G… (todo lo que hay a la derecha).
-   La columna C del Excel no se usa. Para cambiarlo, basta con tocar ACT_COL. */
 const N = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[_\-]{3,}/g, '').replace(/\s+/g, ' ').trim();
 const cellOf = (ws, r, c) => ws[XLSX.utils.encode_cell({ r: r - 1, c: c - 1 })];
@@ -16,20 +12,8 @@ function findRow(ws, re, maxR) {
 
 function typeOf(text) { return /index|omie/i.test(text || '') ? 'idx' : 'fix'; }
 
-/* =====================================================================
-   V2 · Comparativa de comercializadoras (Excel de Verónica)
-   - Fila 7: CCAA / SSAA (servicios de ajuste incluidos / aparte)
-   - Fila 8: duración del contrato (y "FIN DE CONTRATO" del actual en A8)
-   - Fila 9: nombre de la comercializadora
-   - Se ignoran las columnas ocultas (ofertas que se han descartado)
-   - Lee las líneas extra: reactiva, exceso de potencia, costes de mercado,
-     alquiler de equipo, bono social, servicios de ajuste, descuento,
-     precios por periodo, consumo anual / medio, CUPS, periodo de consumo…
-   ===================================================================== */
 
-// Textos que se muestran para CCAA / SSAA (cámbialos aquí si quieres otra redacción)
-const ACT_COL = 4;   // columna D = situación actual; E, F, G… = ofertas con las que se compara (la C no se usa)
-
+const ACT_COL = 4;   
 const V2_SS_TXT = { CCAA: 'Incluidos', SSAA: 'Aparte' };
 const V2_SS_NOTE = 'Servicios de ajuste: «Incluidos» (CCAA) significa que el precio de la oferta ya los recoge; «Aparte» (SSAA), que se facturan además del precio de la oferta.';
 
@@ -43,7 +27,6 @@ const V2_ROW_RE = {
           tf: /^termino fijo/, gp: /^consumo gas/, dtoTF: /^dto tf/, dtoTV: /^dto tv/ }
 };
 
-// Clasifica el texto de una celda de cabecera
 function v2Kind(s) {
   const t = N(s);
   if (!t) return '';
@@ -62,7 +45,6 @@ function v2Pretty(t) {
           .replace(/\bhs\b/gi, 'HS').replace(/(\d)(meses?)\b/gi, '$1 $2').replace(/\bF\.i\./g, 'F.I.');
 }
 
-// Texto debajo del nombre de la oferta: "Precio fijo · 24HS", "Indexado", "F.I. 4Q (12 meses)"…
 function v2Sub(o) {
   if (/^f\.? ?i\./i.test(String(o.typeText || '').trim())) return v2Pretty(o.typeText);
   const base = o.type === 'idx' ? 'Indexado' : 'Precio fijo';
@@ -70,7 +52,6 @@ function v2Sub(o) {
   return extra ? base + ' · ' + v2Pretty(extra) : base;
 }
 
-// Servicios de ajuste de una oferta: { short, txt, cost } o null si no hay dato
 function v2SsInfo(o) {
   const s = String(o.ss || '').trim().toUpperCase();
   const cost = o.serv > 0.005 ? o.serv : 0;
