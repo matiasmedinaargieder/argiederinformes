@@ -1,4 +1,3 @@
-/* ===== Lectura del Excel (formato original y formato actualizado) ===== */
 const N = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[_\-]{3,}/g, '').replace(/\s+/g, ' ').trim();
 const cellOf = (ws, r, c) => ws[XLSX.utils.encode_cell({ r: r - 1, c: c - 1 })];
@@ -11,8 +10,7 @@ function findRow(ws, re, maxR) {
   return 0;
 }
 
-// Las columnas ocultas del Excel son ofertas descartadas: no se tienen en cuenta ni salen en el informe.
-// (Pon false si algún día quieres que cuenten también las ocultas.)
+
 const IGNORE_HIDDEN_COLS = true;
 
 const ROW_RE = {
@@ -23,8 +21,7 @@ const ROW_RE = {
           iva: /^iva$/, total: /^total factura/, sav: /^ahorro (en esta )?factura/, ann: /^ahorro anual/ }
 };
 
-// Comercializadoras conocidas. Si aparece alguna nueva en los Excel, basta con añadirla aquí.
-// Formato: 'NOMBRE QUE SE MUESTRA': ['variante 1', 'variante 2', ...]  (sin tildes y en minúsculas)
+
 const BRANDS = {
   'IBERDROLA': ['iberdrola'],
   'ENGIE': ['engie'],
@@ -45,17 +42,16 @@ const BRANDS = {
   'EDP': ['edp'],
   'ÚLTIMO RECURSO': ['ultimo recurso']
 };
-const BRAND_ROWS = [7, 8, 9, 10, 11, 12];   // filas de cabecera donde se busca (no importa en cuál esté: se busca el nombre, no la fila)
+const BRAND_ROWS = [7, 8, 9, 10, 11, 12];  
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const BRAND_RE = Object.entries(BRANDS).map(([name, alias]) =>
   ({ name, re: new RegExp('(^|[^a-z0-9])(' + alias.map(escRe).join('|') + ')($|[^a-z0-9])') }));
 
-// Devuelve el nombre de la comercializadora de una columna mirando todas las filas de cabecera
-// (la tarifa puede estar en la fila 9 y la comercializadora en la 10, o al revés). '' si no hay ninguna conocida.
+
 function findBrand(ws, c) {
   for (const r of BRAND_ROWS) {
     const raw = strAt(ws, r, c);
-    if (!raw || raw.length > 40) continue;                     // las cabeceras son cortas; descarta frases largas
+    if (!raw || raw.length > 40) continue;                     
     const t = N(raw).replace(/\s*\+\s*/g, ' + ');
     for (const b of BRAND_RE) if (b.re.test(t)) return b.name;
   }
@@ -81,7 +77,7 @@ function parseSheet(name, ws) {
   }
   if (numAt(ws, rows.total, 3) === null) return { name, kind, error: 'sin_valores' };
   const g = (r, c) => (r ? (numAt(ws, r, c) || 0) : 0);
-  // ---- cabeceras: tipo (fijo/indexado) y nombre de comercializadora
+
   let typeRow = 0, best = 0;
   for (let r = 1; r <= 14; r++) {
     let n = 0;
@@ -94,7 +90,7 @@ function parseSheet(name, ws) {
   for (let c = 3; c <= maxC; c++) {
     const t = numAt(ws, rows.total, c);
     if (t === null || t <= 0) continue;
-    if (IGNORE_HIDDEN_COLS && c > 3 && colHidden(c)) continue;   // oferta oculta en el Excel → descartada
+    if (IGNORE_HIDDEN_COLS && c > 3 && colHidden(c)) continue;   
     const pot = g(kind === 'gas' ? rows.ttf : rows.tpot, c);
     const ene = kind === 'gas' ? g(rows.ttv, c) : g(rows.tte, c) + g(rows.tdto, c);
     const serv = kind === 'gas' ? 0 : g(rows.cm, c);
@@ -102,7 +98,7 @@ function parseSheet(name, ws) {
     const iva = g(rows.iva, c);
     let otros = t - (pot + ene + serv + ie + iva); if (Math.abs(otros) < 0.005) otros = 0;
     const typeText = typeRow ? strAt(ws, typeRow, c) : '';
-    const nm = findBrand(ws, c);   // busca la comercializadora en las filas de cabecera (7-12), esté en la 9, en la 10 o en la 11
+    const nm = findBrand(ws, c);   
     cols.push({ c, letter: XLSX.utils.encode_col(c - 1), total: t, pot, ene, serv, ie, iva, otros, typeText, brand: nm,
                 annual: rows.ann ? numAt(ws, rows.ann, c) : null });
   }
@@ -171,7 +167,6 @@ function buildModel(sheet, opts) {
   return { sheet, actual, offers, bestFix: bestOf('fix'), bestIdx: bestOf('idx'), kind: sheet.kind };
 }
 
-/* ===== Lectura del Excel de ajuste de potencia ===== */
 function parsePowerSheet(name, ws) {
   if (!ws || !ws['!ref']) return null;
   const rg = XLSX.utils.decode_range(ws['!ref']);
@@ -191,13 +186,12 @@ for (let r = 1; r <= Math.min(maxR, 40) && !hr; r++)
   const priceAfter = from => { for (let c = from + 1; c <= maxC; c++) if (N(strAt(ws, hr, c)) === 'precio') return c; return 0; };
   const cOldP = priceAfter(cOldKw), cNewP = priceAfter(cNewKw);
   if (!cNewKw || !cOldP || !cNewP) return { name, kind: 'power', error: 'sin_tabla' };
-  // Los kW pueden estar justo debajo del título (diseño antiguo) o en la columna de al lado (diseño actual, con el título
-  // «Pot. contratada» / «Pot. a contratar» combinado en dos columnas y las etiquetas P1…P6 en la primera). Se admiten los dos.
+
   const kwCol = c => {
-    if (/^p ?\d$/i.test(strAt(ws, hr + 1, c))) return c + 1;                       // en esta columna van las etiquetas P1…P6
-    if (numAt(ws, hr + 1, c) !== null) return c;                                    // diseño antiguo: el número ya está debajo del título
+    if (/^p ?\d$/i.test(strAt(ws, hr + 1, c))) return c + 1;                      
+    if (numAt(ws, hr + 1, c) !== null) return c;                                    
     const mg = (ws['!merges'] || []).find(m => m.s.r === hr - 1 && m.s.c === c - 1 && m.e.c > m.s.c);
-    return mg ? mg.e.c + 1 : c;                                                     // título combinado: los kW van en su última columna
+    return mg ? mg.e.c + 1 : c;                                                     
   };
   const cOldK = kwCol(cOldKw), cNewK = kwCol(cNewKw);
   const cOldC = cOldP + 1, cNewC = cNewP + 1;   // columnas de coste (a la derecha de cada precio)
@@ -215,7 +209,7 @@ for (let r = 1; r <= Math.min(maxR, 40) && !hr; r++)
                    price, costOld: numAt(ws, r, cOldC), costNew: numAt(ws, r, cNewC) });
   }
   if (!periods.length) return { name, kind: 'power', error: 'sin_tabla' };
-  if (!periods.some(p => p.kwOld > 0 || p.kwNew > 0)) {   // plantilla sin rellenar: se indica qué celdas se han leído
+  if (!periods.some(p => p.kwOld > 0 || p.kwNew > 0)) {   
     const raw = c => { const x = cellOf(ws, hr + 1, c); return { a: XLSX.utils.encode_cell({ r: hr, c: c - 1 }), v: x && x.v != null ? String(x.v) : '' }; };
     return { name, kind: 'power', error: 'vacia', cells: [raw(cOldK), raw(cNewK)] };
   }
@@ -225,7 +219,7 @@ for (let r = 1; r <= Math.min(maxR, 40) && !hr; r++)
   const rate = numAt(ws, rTot + 1, cOldP) ?? 0.21;
   const days = cDays ? numLoose(hr + 1, cDays) : null;
   const d = days || 30;
-  // si el Excel no tiene calculados los importes (o se quedaron a 0), se calculan igual que lo hace la hoja
+
   const stale = (v, calc) => v === null || (Math.abs(v) < 0.005 && Math.abs(calc) > 0.005);
   const pick = (cell, calc) => (stale(cell, calc) ? calc : cell);
   periods.forEach(p => {
@@ -274,18 +268,8 @@ function parsePowerWorkbook(wb) {
 }
 
 
-/* =====================================================================
-   V2 · Comparativa de comercializadoras (Excel de Verónica)
-   - Fila 7: CCAA / SSAA (servicios de ajuste incluidos / aparte)
-   - Fila 8: duración del contrato (y "FIN DE CONTRATO" del actual en A8)
-   - Fila 9: nombre de la comercializadora
-   - Se ignoran las columnas ocultas (ofertas que se han descartado)
-   - Lee las líneas extra: reactiva, exceso de potencia, costes de mercado,
-     alquiler de equipo, bono social, servicios de ajuste, descuento,
-     precios por periodo, consumo anual / medio, CUPS, periodo de consumo…
-   ===================================================================== */
 
-// Textos que se muestran para CCAA / SSAA (cámbialos aquí si quieres otra redacción)
+
 const V2_SS_TXT = { CCAA: 'Incluidos', SSAA: 'Aparte' };
 const V2_SS_NOTE = 'Servicios de ajuste: «Incluidos» (CCAA) significa que el precio de la oferta ya los recoge; «Aparte» (SSAA), que se facturan además del precio de la oferta.';
 
@@ -299,7 +283,6 @@ const V2_ROW_RE = {
           tf: /^termino fijo/, gp: /^consumo gas/, dtoTF: /^dto tf/, dtoTV: /^dto tv/ }
 };
 
-// Clasifica el texto de una celda de cabecera
 function v2Kind(s) {
   const t = N(s);
   if (!t) return '';
@@ -318,7 +301,6 @@ function v2Pretty(t) {
           .replace(/\bhs\b/gi, 'HS').replace(/(\d)(meses?)\b/gi, '$1 $2').replace(/\bF\.i\./g, 'F.I.');
 }
 
-// Texto debajo del nombre de la oferta: "Precio fijo · 24HS", "Indexado", "F.I. 4Q (12 meses)"…
 function v2Sub(o) {
   if (/^f\.? ?i\./i.test(String(o.typeText || '').trim())) return v2Pretty(o.typeText);
   const base = o.type === 'idx' ? 'Indexado' : 'Precio fijo';
@@ -326,7 +308,6 @@ function v2Sub(o) {
   return extra ? base + ' · ' + v2Pretty(extra) : base;
 }
 
-// Servicios de ajuste de una oferta: { short, txt, cost } o null si no hay dato
 function v2SsInfo(o) {
   const s = String(o.ss || '').trim().toUpperCase();
   const cost = o.serv > 0.005 ? o.serv : 0;
@@ -368,7 +349,6 @@ function parseSheetV2(name, ws) {
   const merges = ws['!merges'] || [];
   const wide = (r, c) => merges.some(m => m.e.c > m.s.c && r - 1 >= m.s.r && r - 1 <= m.e.r && c - 1 >= m.s.c && c - 1 <= m.e.c);
 
-  // ---- luz o gas
   const rg_ = {};
   for (const k in V2_ROW_RE.gas) rg_[k] = findRow(ws, V2_ROW_RE.gas[k], maxR);
   const gas = !!(rg_.ttf && rg_.ttv && rg_.total);
@@ -384,7 +364,6 @@ function parseSheetV2(name, ws) {
   const g = (r, c) => (r ? (numAt(ws, r, c) || 0) : 0);
   const pctOf = x => { x = Math.abs(x || 0); return x <= 1 ? x * 100 : x; };
 
-  // ---- cabeceras por columna (filas 7-10 aprox.): CCAA/SSAA, duración, tipo y nombre
   let typeRow = 0, best = 0;
   for (let r = 1; r <= 14; r++) {
     let n = 0;
@@ -398,7 +377,6 @@ function parseSheetV2(name, ws) {
     if (!s || wide(r, c)) continue;
     (hdr[c] = hdr[c] || []).push({ r, s, k: v2Kind(s) });
   }
-  // fila de nombres de comercializadora (la 9 en el Excel de Verónica)
   let brandRow = 0, bn = 0;
   for (let r = lo; r <= hi; r++) {
     if (r === typeRow) continue;
@@ -408,7 +386,6 @@ function parseSheetV2(name, ws) {
   }
   if (bn < 3) brandRow = 0;
 
-  // ---- precios por periodo (potencia en €/kW·mes y energía en €/kWh) y kW / kWh de cada periodo
   const pPrice = {}, pKw = {}, ePrice = {}, eKwh = {};
   if (!gas) for (let r = 1; r <= maxR; r++) {
     const a = N(strAt(ws, r, 1)), b = N(strAt(ws, r, 2));
@@ -424,12 +401,11 @@ function parseSheetV2(name, ws) {
     if (kwv !== null || khv !== null) periods.push({ n, label: 'P' + n, kw: kwv, kwh: khv });
   }
 
-  // ---- columnas (la C es la situación actual; el resto, ofertas)
   const cols = [];
   for (let c = 3; c <= maxC; c++) {
     const t = numAt(ws, rows.total, c);
     if (t === null || t <= 0) continue;
-    if (c > 3 && colHidden(c)) continue;                       // oferta oculta en el Excel → no se muestra
+    if (c > 3 && colHidden(c)) continue;                       
     const h = hdr[c] || [];
     const pick = k => { const x = h.find(y => y.k === k); return x ? x.s : ''; };
     const tc = h.find(y => y.r === typeRow);
@@ -446,7 +422,7 @@ function parseSheetV2(name, ws) {
       const a = rows.dtoTV ? numAt(ws, rows.dtoTV + 1, c) : null; dtoAmt = a !== null && a < -0.005 ? -a : 0;
     } else {
       const tdto = g(rows.tdto, c);
-      pot = g(rows.tpot, c); ene = g(rows.tte, c) + tdto;          // el descuento va dentro de la energía
+      pot = g(rows.tpot, c); ene = g(rows.tte, c) + tdto;          
       serv = g(rows.serv, c); react = g(rows.react, c); exc = g(rows.exc, c); cm = g(rows.cm, c);
       ie = g(rows.ie, c); alq = g(rows.alq, c) + g(rows.asist, c); bono = g(rows.bono, c);
       dtoPct = (rows.dtoF ? Math.abs(g(rows.dtoF, c)) * 100 : 0) || (rows.dtoP ? pctOf(numAt(ws, rows.dtoP, c)) : 0);
@@ -467,8 +443,7 @@ function parseSheetV2(name, ws) {
   }
   if (!cols.length || cols[0].c !== 3 || cols.length < 2) return null;
 
-  // ---- datos del cliente, asesor, contrato y consumo
-  // (en las hojas de gas con otra disposición la fila 6 ya no es la del cliente)
+ 
   const kwRow = findRow(ws, /^kwh anuales/, maxR), infoOk = !kwRow || kwRow > 6;
   const client = infoOk ? strAt(ws, 6, 1).replace(/^cliente\s*:?\s*/i, '').trim() : '';
   const address = infoOk ? strAt(ws, 6, 4) : '';
@@ -512,7 +487,7 @@ function parseSheetV2(name, ws) {
            days: dm ? +dm[1] : null, hasBrands: !!brandRow, cols };
 }
 
-// Lista de asesores (hoja "COMERCIALES": ASESOR / MOVIL / OFICINA)
+
 function parseAdvisorsV2(wb) {
   const nm = wb.SheetNames.find(n => /comercial|asesor/i.test(n));
   const ws = nm && wb.Sheets[nm];
@@ -540,7 +515,7 @@ function parseWorkbookV2(wb) {
   const out = [];
   const meta = (wb.Workbook && wb.Workbook.Sheets) || [];
   wb.SheetNames.forEach((nm, i) => {
-    if (meta[i] && meta[i].Hidden) return;                    // hojas ocultas del Excel
+    if (meta[i] && meta[i].Hidden) return;                    
     let p = null;
     try { p = parseSheetV2(nm, wb.Sheets[nm]); } catch (e) { p = null; }
     if (p) out.push(p);
