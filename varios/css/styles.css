@@ -68,7 +68,7 @@ table.types select{padding:6px 8px;border:1px solid var(--line);border-radius:8p
 .prevHead h2{margin:0;font-size:16px}
 .prevScroll{overflow-x:auto;border-radius:16px;border:1px solid var(--line);background:#f5f6f8;padding:16px}
 
-/* ================= INFORME (siempre en claro, es un documento) ================= */
+
 .rpt{width:760px;margin:0 auto;background:#f5f6f8;color:#0f172a;font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column;gap:14px}
 .rpt *{box-sizing:border-box}
 .rpt .blk{background:transparent}
@@ -111,7 +111,7 @@ table.types select{padding:6px 8px;border:1px solid var(--line);border-radius:8p
 .rpt .foot b{color:#334155}
 
 
-/* ================= Segundo Excel (ajuste de potencia) ================= */
+
 .drops{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media(max-width:820px){.drops{grid-template-columns:1fr}}
 .slot{display:flex;flex-direction:column;min-width:0}
@@ -131,7 +131,7 @@ table.types select{padding:6px 8px;border:1px solid var(--line);border-radius:8p
 #fileInfoP button{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:8px}
 #fileInfoP button:hover{background:var(--soft);color:var(--ink)}
 
-/* Informe de potencia (mismo estilo que el resto) */
+
 .rpt{gap:36px}
 .rpt .rep{display:flex;flex-direction:column;gap:14px}
 .rpt .kpi .v.neg{color:#dc2626}
@@ -159,7 +159,7 @@ table.types select{padding:6px 8px;border:1px solid var(--line);border-radius:8p
 .rpt table.pw tr td.neg{color:#dc2626}
 
 
-/* ================= INFORME RESUMEN (una sola hoja) ================= */
+
 #picker,#pickerP,#pickerV{margin-top:16px;padding:14px;border-radius:12px;background:var(--soft)}
 #pickerP p,#pickerV p{margin:0 0 10px;font-size:14px;font-weight:600}
 #pickerP[hidden]{display:none}
@@ -204,7 +204,7 @@ select.sel{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px 
 .rpt .tl .ts{font-size:11px;color:#64748b;margin-top:1px}
 .rpt .one .foot{font-size:11px}
 
-/* ================= Cuadro de la comparativa V2 (Excel de Verónica) ================= */
+
 #dropV{border:2px dashed var(--line);border-radius:14px;text-align:center;cursor:pointer;transition:.15s;background:transparent}
 #dropV:hover,#dropV:focus-visible,#dropV.over{border-color:var(--accent);background:var(--soft);outline:none}
 #dropV svg{width:40px;height:40px;color:var(--accent)}
@@ -216,7 +216,7 @@ select.sel{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px 
 #fileInfoV button{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:8px}
 #fileInfoV button:hover{background:var(--soft);color:var(--ink)}
 
-/* Estilo para el botón de volver */
+
 .btn-volver {
   display: inline-flex;
   align-items: center;
@@ -230,7 +230,7 @@ select.sel{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px 
   font-size: 13px;
   font-weight: 600;
   transition: 0.15s;
-  margin-bottom: 12px; /* Lo separa un poco de los elementos de abajo */
+  margin-bottom: 12px; 
 }
 
 .btn-volver:hover {
@@ -240,7 +240,6 @@ select.sel{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px 
 }
 
 
-/* ===== Gráficos de "¿De dónde sale el ahorro?" ===== */
 .rpt .charts{display:grid;gap:12px;margin-top:12px}
 .rpt .charts.n1{grid-template-columns:1fr;max-width:360px;margin-left:auto;margin-right:auto}
 .rpt .charts.n3{grid-template-columns:repeat(3,1fr)}
@@ -268,7 +267,6 @@ select.sel{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px 
 .rpt .dlg{display:flex;gap:14px;justify-content:center;margin-top:8px;font-size:11px;font-weight:600;color:#475569}
 .rpt .dlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 
-/* ===== Parte superior: logo centrado + título y ahorro total en un solo bloque ===== */
 .rpt .logoRow{display:flex;justify-content:center}
 .rpt .one .logo{height:64px;width:auto;max-width:none;transform:none;margin:0}
 .rpt .hero{gap:0;padding:14px 20px}
@@ -284,7 +282,6 @@ select.sel{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px 
 .rpt .hero.bad:not(:has(.hm)) .big{border-left-color:#efc9c9}
 
 
-/* ================= Varios suministros: tarjetas de subida ================= */
 .supGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:700px){.supGrid{grid-template-columns:1fr}}
 .sup{border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
@@ -311,7 +308,6 @@ input.supName::placeholder{color:var(--muted);font-weight:500}
 .supErr{margin:8px 0 0;font-size:12px;color:var(--err);background:var(--errbg);padding:6px 10px;border-radius:9px}
 .count{font-size:13px;color:var(--muted);font-weight:600}
 
-/* ================= Varios suministros: tabla del informe ================= */
 .rpt .vbox{padding:16px 18px}
 .rpt .vt{margin-top:10px}
 .rpt .vh,.rpt .vr,.rpt .vtot{display:grid;grid-template-columns:22px minmax(0,1.45fr) minmax(0,1.1fr) 78px 78px 112px 78px;gap:8px;align-items:center}
