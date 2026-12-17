@@ -1,4 +1,3 @@
-/* ===== Formato ===== */
 const nf = (v, d) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtP = v => nf(Math.abs(v) * 100, 1);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -7,7 +6,7 @@ const E = v => nf(v, 2) + ' €';
 const $ = id => document.getElementById(id);
 const fmtSize = b => (b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB');
 
-const MAX = 20, START = 5;                                  // suministros máximos / que se muestran al empezar
+const MAX = 20, START = 5;                                  
 const LOGO_SRC = '../resumido/img/logo.png';
 const S = { sup: [], opts: { client: '', period: '', showNames: true } };
 const newSup = () => ({ name: '', comp: null, pow: null });  // comp / pow: { file, sheets, idx, err, loading }
@@ -21,7 +20,6 @@ const ICON = {
 const LABEL = { comp: 'Comparativa', pow: 'Ajuste de potencia' };
 const sheetOf = s => (s && s.sheets && s.sheets.length) ? s.sheets[s.idx || 0] : null;
 
-/* ===== Datos de cada suministro → filas del informe ===== */
 function supRows() {
   const rows = [];
   S.sup.forEach((sup, i) => {
@@ -31,13 +29,13 @@ function supRows() {
     if (c) {
       const m = buildModel(c, { types: {} });
       if (!S.opts.showNames) m.offers.forEach(o => { o.label = 'Oferta ' + o.rank; });
-      const best = m.offers[0];                                // la oferta que más ahorra
+      const best = m.offers[0];                                
       r.comp = { kind: m.kind, tariff: c.tariff, label: best.label, sub: best.sub, before: m.actual.total, after: best.total,
                  sav: best.saving, annual: best.annual && best.annual > 0 ? best.annual : 0 };
     }
     if (p) r.pow = { tariff: p.tariff, before: p.totalOldIva, after: p.totalNewIva, sav: p.savMIva, annual: p.savAIva > EPS ? p.savAIva : 0 };
     r.before = r.comp ? r.comp.before : r.pow.before;
-    r.sav = (r.comp ? r.comp.sav : 0) + (r.pow ? r.pow.sav : 0);   // el ahorro total suma ambos cálculos (son independientes)
+    r.sav = (r.comp ? r.comp.sav : 0) + (r.pow ? r.pow.sav : 0);   
     r.after = r.before - r.sav;
     r.pct = r.before ? r.sav / r.before : 0;
     r.annual = (r.comp ? r.comp.annual : 0) + (r.pow ? r.pow.annual : 0);
@@ -47,7 +45,6 @@ function supRows() {
   return rows;
 }
 
-/* ===== Informe (una sola hoja) ===== */
 function renderReport() {
   const rows = supRows();
   if (!rows.length) return;
@@ -82,7 +79,6 @@ function renderReport() {
       <span class="vp">${pw}</span></div>`;
   };
 
-  // Reparto por comercializadora (solo si se muestran los nombres)
   let pills = '';
   if (S.opts.showNames && T.nC) {
     const cnt = {};
@@ -113,23 +109,22 @@ function renderReport() {
   $('previewWrap').hidden = false;
 }
 
-/* ===== Paginación A4: los cortes de página solo se hacen entre bloques ===== */
-// Devuelve los tramos [top, bottom] (en px del informe) que van en cada página.
+
 function pageRanges(rep, maxPx) {
   const base = rep.getBoundingClientRect().top;
   const units = [];
   const collect = el => {
     const r = el.getBoundingClientRect();
     const top = r.top - base, bottom = r.bottom - base;
-    if (bottom - top > maxPx && el.children.length) { [...el.children].forEach(collect); return; } // no cabe en una hoja: se baja a sus partes
+    if (bottom - top > maxPx && el.children.length) { [...el.children].forEach(collect); return; } 
     units.push({
       top, bottom,
-      keepNext: el.matches('h2, .d, .legend, .sh'),                 // títulos: siempre pegados a lo que les sigue
-      foot: el.classList.contains('foot') || !!el.querySelector('.foot') // nota final: pegada a lo anterior
+      keepNext: el.matches('h2, .d, .legend, .sh'),                 
+      foot: el.classList.contains('foot') || !!el.querySelector('.foot') 
     });
   };
   [...rep.children].forEach(collect);
-  // Agrupar: título + contenido, y nota final + bloque anterior (si caben juntos)
+
   const groups = [];
   let carry = null;
   for (const u of units) {
@@ -143,7 +138,7 @@ function pageRanges(rep, maxPx) {
     groups.push(g);
   }
   if (carry) groups.push(carry);
-  // Rellenar hojas: cada hoja termina siempre entre dos bloques
+
   const pages = [];
   let cur = null;
   for (const g of groups) {
@@ -155,7 +150,6 @@ function pageRanges(rep, maxPx) {
   return pages;
 }
 
-/* ===== PDF (hojas A4, cortes limpios entre bloques) ===== */
 async function makePdf() {
   if (!window.html2canvas || !window.jspdf) throw new Error('lib');
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -169,7 +163,7 @@ async function makePdf() {
     const rr = rep.getBoundingClientRect();
     const mmPerPx = contentW / rr.width, ratio = cv.height / rr.height;
     let ranges = pageRanges(rep, maxH / mmPerPx);
-    // Si solo se pasa un poco de una hoja, se ajusta a una única hoja (reducción máx. ~10 %)
+
     if (ranges.length > 1 && rr.height * mmPerPx <= maxH * 1.1) ranges = [{ top: 0, bottom: rr.height }];
     for (const r of ranges) {
       const sy = Math.max(0, Math.round(r.top * ratio));
@@ -203,7 +197,6 @@ function pdfError(e) {
   return ['No he podido generar el PDF. Inténtalo de nuevo.', 'err'];
 }
 
-/* ===== Interfaz ===== */
 function status(msg, cls) { const s = $('status'); s.textContent = msg || ''; s.className = cls || ''; }
 
 function slotHTML(i, k) {
